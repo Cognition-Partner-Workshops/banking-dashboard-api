@@ -2,12 +2,16 @@ package com.banking.dashboard.controller;
 
 import com.banking.dashboard.dto.SchemaTableInfo;
 import com.banking.dashboard.service.SchemaService;
+import com.banking.dashboard.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import java.util.List;
 
@@ -20,6 +24,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(SchemaController.class)
 @ActiveProfiles("test")
+@Import(SecurityConfig.class)
+@WithMockUser(roles = "ADMIN")
 class SchemaControllerTest {
 
     @Autowired
@@ -55,5 +61,19 @@ class SchemaControllerTest {
                 .andExpect(jsonPath("$.success", is(true)))
                 .andExpect(jsonPath("$.data", hasSize(0)))
                 .andExpect(jsonPath("$.count", is(0)));
+    }
+
+    @Test
+    @WithMockUser(roles = "ANALYST")
+    void getTables_analystIsForbidden() throws Exception {
+        mockMvc.perform(get("/api/schema/tables"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void getTables_requiresAuthentication() throws Exception {
+        mockMvc.perform(get("/api/schema/tables"))
+                .andExpect(status().isUnauthorized());
     }
 }

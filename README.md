@@ -72,6 +72,29 @@ docker run -p 8080:8080 \
 | `/swagger-ui.html` | Swagger UI |
 | `/v3/api-docs` | OpenAPI JSON spec |
 
+## Security
+
+All endpoints except `GET /health` require HTTP Basic authentication. Sessions are stateless.
+
+| Role | Access |
+|------|--------|
+| `ANALYST` | `GET /api/dashboard/**`, Swagger UI, `/v3/api-docs` |
+| `ADMIN` | Everything `ANALYST` can access, plus `POST /api/dashboard/refresh-views` and `GET /api/schema/**` |
+
+Any other path is denied. Configure the accounts with environment variables. Passwords must be
+Spring Security encoded hashes such as `{bcrypt}$2a$10$...`; plaintext and `{noop}` values are
+rejected at startup. If an account's username or password is blank, that account is disabled. With
+no accounts configured, every API request returns 401.
+
+| Variable | Description |
+|----------|-------------|
+| `BANKING_SECURITY_ANALYST_USERNAME` / `BANKING_SECURITY_ANALYST_PASSWORD` | Read-only analyst account |
+| `BANKING_SECURITY_ADMIN_USERNAME` / `BANKING_SECURITY_ADMIN_PASSWORD` | Admin account (also has `ANALYST`) |
+
+Generate a hash with, for example, `python3 -c "import bcrypt,getpass;print('{bcrypt}'+bcrypt.hashpw(getpass.getpass().encode(),bcrypt.gensalt()).decode())"`.
+
+`POST /api/dashboard/refresh-views` returns 409 if a refresh is already running on this instance.
+
 ## Running Tests
 
 ```bash
@@ -96,14 +119,17 @@ defaults to preserve the previous API serialization behavior.
 `deploy/values.yaml` configures the shared platform chart, including ownership,
 resource limits and the database Secret reference. Set the datasource URL and
 username for the target environment and provision `banking-database` with key
-`password` through the secret store. No database credentials are baked into the
+`password` through the secret store. Also provision `banking-dashboard-auth` with keys
+`analyst-password` and `admin-password` (encoded hashes, see Security). No database credentials are baked into the
 image or manifests.
 
 `deploy/values-ci.yaml` points only the kind run at the disposable PostgreSQL
 Deployment in `deploy/kind-deps/`. This isolated test database uses trust
 authentication and ephemeral storage; never use it for a real environment.
-`deploy/kind-secrets.env` contains a synthetic app-side value only. The kind smoke
-checks health, schema introspection and OpenAPI without needing production data.
+`deploy/kind-secrets.env` contains a synthetic app-side value only. It leaves the API
+account hashes empty, so the kind run starts with no API accounts. The kind smoke
+checks that health returns 200 and that the dashboard, schema introspection and OpenAPI
+return 401 without credentials.
 
 `GET /health` is the Actuator readiness group: it returns 200 only when the app
 is accepting traffic and the datasource is healthy, and 503 otherwise. Both chart
