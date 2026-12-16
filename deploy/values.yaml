@@ -4,10 +4,18 @@ costCenter: BANK-0001
 env:
   SPRING_DATASOURCE_URL: jdbc:postgresql://banking-postgres:5432/banking
   SPRING_DATASOURCE_USERNAME: banking
+  BANKING_SECURITY_ANALYST_USERNAME: dashboard-analyst
+  BANKING_SECURITY_ADMIN_USERNAME: dashboard-admin
 secretEnv:
   SPRING_DATASOURCE_PASSWORD:
     secret: banking-database
     key: password
+  BANKING_SECURITY_ANALYST_PASSWORD:
+    secret: banking-dashboard-auth
+    key: analyst-password
+  BANKING_SECURITY_ADMIN_PASSWORD:
+    secret: banking-dashboard-auth
+    key: admin-password
 resources:
   requests:
     cpu: 100m

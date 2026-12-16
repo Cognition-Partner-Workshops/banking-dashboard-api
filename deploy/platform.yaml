@@ -3,6 +3,8 @@ smoke:
   - path: /health
     expect: 200
   - path: /api/schema/tables
-    expect: 200
+    expect: 401
+  - path: /api/dashboard/customer-portfolio
+    expect: 401
   - path: /v3/api-docs
-    expect: 200
+    expect: 401

@@ -6,6 +6,7 @@ import com.banking.dashboard.entity.CustomerPortfolio;
 import com.banking.dashboard.entity.LoanRiskSummary;
 import com.banking.dashboard.entity.MonthlyTransactionVolume;
 import com.banking.dashboard.entity.TopCustomerAum;
+import com.banking.dashboard.exception.InvalidRequestException;
 import com.banking.dashboard.repository.BranchPerformanceRepository;
 import com.banking.dashboard.repository.CreditCardUtilizationRepository;
 import com.banking.dashboard.repository.CustomerPortfolioRepository;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
@@ -45,13 +47,11 @@ public class DashboardService {
     public List<CustomerPortfolio> getCustomerPortfolios(String tier) {
         List<CustomerPortfolio> all = customerPortfolioRepository.findAll();
         if (tier != null && !tier.isBlank()) {
-            BigDecimal tierThreshold = getTierThreshold(tier);
-            if (tierThreshold != null) {
-                return all.stream()
-                        .filter(cp -> cp.getTotalDepositBalance() != null &&
-                                cp.getTotalDepositBalance().compareTo(tierThreshold) >= 0)
-                        .collect(Collectors.toList());
-            }
+            BigDecimal tierThreshold = getTierThreshold(normalizeTier(tier));
+            return all.stream()
+                    .filter(cp -> cp.getTotalDepositBalance() != null &&
+                            cp.getTotalDepositBalance().compareTo(tierThreshold) >= 0)
+                    .collect(Collectors.toList());
         }
         return all;
     }
@@ -81,18 +81,27 @@ public class DashboardService {
 
     public List<TopCustomerAum> getTopCustomers(String tier) {
         if (tier != null && !tier.isBlank()) {
-            return topCustomerAumRepository.findByTier(tier);
+            return topCustomerAumRepository.findByTier(normalizeTier(tier));
         }
         return topCustomerAumRepository.findAll();
     }
 
-    private BigDecimal getTierThreshold(String tier) {
-        return switch (tier.toUpperCase()) {
+    private static String normalizeTier(String tier) {
+        String normalized = tier.trim().toUpperCase(Locale.ROOT);
+        return switch (normalized) {
+            case "PLATINUM", "GOLD", "SILVER", "BRONZE" -> normalized;
+            default -> throw new InvalidRequestException(
+                    "Invalid tier; expected one of PLATINUM, GOLD, SILVER, BRONZE");
+        };
+    }
+
+    private static BigDecimal getTierThreshold(String tier) {
+        return switch (tier) {
             case "PLATINUM" -> new BigDecimal("500000");
             case "GOLD" -> new BigDecimal("250000");
             case "SILVER" -> new BigDecimal("100000");
             case "BRONZE" -> new BigDecimal("50000");
-            default -> null;
+            default -> throw new InvalidRequestException("Invalid tier");
         };
     }
 }

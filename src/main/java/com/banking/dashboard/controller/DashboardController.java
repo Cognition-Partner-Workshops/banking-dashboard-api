@@ -7,6 +7,7 @@ import com.banking.dashboard.entity.CustomerPortfolio;
 import com.banking.dashboard.entity.LoanRiskSummary;
 import com.banking.dashboard.entity.MonthlyTransactionVolume;
 import com.banking.dashboard.entity.TopCustomerAum;
+import com.banking.dashboard.exception.RefreshInProgressException;
 import com.banking.dashboard.service.DashboardService;
 import com.banking.dashboard.service.ViewRefreshService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,6 +15,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -96,11 +98,13 @@ public class DashboardController {
 
     @PostMapping("/refresh-views")
     @Operation(summary = "Refresh all materialized views",
-               description = "Calls banking.refresh_all_views() to refresh all materialized views.")
+               description = "Calls banking.refresh_all_views() to refresh all materialized views. Requires the ADMIN role; returns 409 while a refresh is already running.")
     public ResponseEntity<ApiResponse<Void>> refreshViews() {
         try {
             viewRefreshService.refreshAllViews();
             return ResponseEntity.ok(ApiResponse.success("All materialized views refreshed successfully"));
+        } catch (RefreshInProgressException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.error(e.getMessage()));
         } catch (Exception e) {
             log.error("Failed to refresh materialized views", e);
             return ResponseEntity.internalServerError()

@@ -6,14 +6,20 @@ import com.banking.dashboard.entity.CustomerPortfolio;
 import com.banking.dashboard.entity.LoanRiskSummary;
 import com.banking.dashboard.entity.MonthlyTransactionVolume;
 import com.banking.dashboard.entity.TopCustomerAum;
+import com.banking.dashboard.exception.InvalidRequestException;
+import com.banking.dashboard.exception.RefreshInProgressException;
 import com.banking.dashboard.service.DashboardService;
 import com.banking.dashboard.service.ViewRefreshService;
+import com.banking.dashboard.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import java.math.BigDecimal;
 import java.util.Collections;
@@ -25,6 +31,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -34,6 +41,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(DashboardController.class)
 @ActiveProfiles("test")
+@Import(SecurityConfig.class)
+@WithMockUser(roles = "ANALYST")
 class DashboardControllerTest {
 
     @Autowired
@@ -174,6 +183,7 @@ class DashboardControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     void refreshViews_success() throws Exception {
         doNothing().when(viewRefreshService).refreshAllViews();
 
@@ -184,6 +194,7 @@ class DashboardControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     void refreshViews_failure() throws Exception {
         doThrow(new RuntimeException("Database error")).when(viewRefreshService).refreshAllViews();
 
@@ -191,6 +202,52 @@ class DashboardControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.success", is(false)))
                 .andExpect(jsonPath("$.message", is("Failed to refresh views")));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void refreshViews_alreadyRunning_returnsConflict() throws Exception {
+        doThrow(new RefreshInProgressException()).when(viewRefreshService).refreshAllViews();
+
+        mockMvc.perform(post("/api/dashboard/refresh-views"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.success", is(false)));
+    }
+
+    @Test
+    void refreshViews_analystIsForbidden() throws Exception {
+        mockMvc.perform(post("/api/dashboard/refresh-views"))
+                .andExpect(status().isForbidden());
+
+        verify(viewRefreshService, never()).refreshAllViews();
+    }
+
+    @Test
+    @WithAnonymousUser
+    void dashboard_requiresAuthentication() throws Exception {
+        mockMvc.perform(get("/api/dashboard/customer-portfolio"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/dashboard/refresh-views"))
+                .andExpect(status().isUnauthorized());
+
+        verify(viewRefreshService, never()).refreshAllViews();
+    }
+
+    @Test
+    void invalidTier_returnsBadRequest() throws Exception {
+        when(dashboardService.getTopCustomers("DIAMOND"))
+                .thenThrow(new InvalidRequestException("Invalid tier; expected one of PLATINUM, GOLD, SILVER, BRONZE"));
+
+        mockMvc.perform(get("/api/dashboard/top-customers").param("tier", "DIAMOND"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success", is(false)));
+    }
+
+    @Test
+    void typeMismatch_doesNotEchoInput() throws Exception {
+        mockMvc.perform(get("/api/dashboard/branch-performance").param("min_deposits", "<script>x</script>"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message", is("Invalid value for parameter 'min_deposits'")));
     }
 
     @Test

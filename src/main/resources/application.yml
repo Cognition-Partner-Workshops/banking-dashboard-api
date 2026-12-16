@@ -25,6 +25,15 @@ server:
       max: 20
       min-spare: 2
 
+banking:
+  security:
+    analyst:
+      username: ${BANKING_SECURITY_ANALYST_USERNAME:}
+      password: ${BANKING_SECURITY_ANALYST_PASSWORD:}
+    admin:
+      username: ${BANKING_SECURITY_ADMIN_USERNAME:}
+      password: ${BANKING_SECURITY_ADMIN_PASSWORD:}
+
 logging:
   structured:
     format:
