@@ -2,6 +2,7 @@ package com.banking.dashboard.controller;
 
 import com.banking.dashboard.dto.SchemaTableInfo;
 import com.banking.dashboard.service.SchemaService;
+import com.banking.dashboard.config.ApiUserConfig;
 import com.banking.dashboard.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(SchemaController.class)
 @ActiveProfiles("test")
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, ApiUserConfig.class})
 @WithMockUser(roles = "ADMIN")
 class SchemaControllerTest {
 

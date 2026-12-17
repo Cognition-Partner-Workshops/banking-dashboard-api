@@ -2,11 +2,7 @@ package com.banking.dashboard.service;
 
 import com.banking.dashboard.entity.CustomerPortfolio;
 import com.banking.dashboard.exception.InvalidRequestException;
-import com.banking.dashboard.repository.BranchPerformanceRepository;
-import com.banking.dashboard.repository.CreditCardUtilizationRepository;
 import com.banking.dashboard.repository.CustomerPortfolioRepository;
-import com.banking.dashboard.repository.LoanRiskSummaryRepository;
-import com.banking.dashboard.repository.MonthlyTransactionVolumeRepository;
 import com.banking.dashboard.repository.TopCustomerAumRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,19 +17,17 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-class DashboardServiceTest {
+class CustomerAnalyticsServiceTest {
 
     private CustomerPortfolioRepository customerPortfolioRepository;
     private TopCustomerAumRepository topCustomerAumRepository;
-    private DashboardService service;
+    private CustomerAnalyticsService service;
 
     @BeforeEach
     void setUp() {
         customerPortfolioRepository = mock(CustomerPortfolioRepository.class);
         topCustomerAumRepository = mock(TopCustomerAumRepository.class);
-        service = new DashboardService(customerPortfolioRepository, mock(BranchPerformanceRepository.class),
-                mock(MonthlyTransactionVolumeRepository.class), mock(LoanRiskSummaryRepository.class),
-                mock(CreditCardUtilizationRepository.class), topCustomerAumRepository);
+        service = new CustomerAnalyticsService(customerPortfolioRepository, topCustomerAumRepository);
     }
 
     @Test
@@ -54,6 +48,7 @@ class DashboardServiceTest {
     void customerPortfolio_rejectsUnknownTierInsteadOfReturningEverything() {
         assertThatThrownBy(() -> service.getCustomerPortfolios("DIAMOND"))
                 .isInstanceOf(InvalidRequestException.class);
+        verifyNoInteractions(customerPortfolioRepository);
     }
 
     @Test
