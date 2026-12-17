@@ -1,7 +1,7 @@
 package com.banking.dashboard.controller;
 
-import com.banking.dashboard.entity.CustomerPortfolio;
-import com.banking.dashboard.entity.TopCustomerAum;
+import com.banking.dashboard.dto.CustomerPortfolioDto;
+import com.banking.dashboard.dto.TopCustomerAumDto;
 import com.banking.dashboard.exception.InvalidRequestException;
 import com.banking.dashboard.service.CustomerAnalyticsService;
 import com.banking.dashboard.config.ApiUserConfig;
@@ -44,11 +44,8 @@ class CustomerDashboardControllerTest {
 
     @Test
     void getCustomerPortfolio_returnsAllData() throws Exception {
-        CustomerPortfolio cp = new CustomerPortfolio();
-        cp.setCustomerId(1);
-        cp.setCustomerName("John Doe");
-        cp.setEmail("john@example.com");
-        cp.setTotalDepositBalance(new BigDecimal("50000"));
+        CustomerPortfolioDto cp = new CustomerPortfolioDto(1, "John Doe", "john@example.com", null, null,
+                null, null, null, null, new BigDecimal("50000"), null, null, null);
 
         when(customerAnalyticsService.getCustomerPortfolios(null)).thenReturn(List.of(cp));
 
@@ -75,10 +72,8 @@ class CustomerDashboardControllerTest {
 
     @Test
     void getTopCustomers_returnsAllData() throws Exception {
-        TopCustomerAum tc = new TopCustomerAum();
-        tc.setCustomerId(1);
-        tc.setCustomerName("Jane Doe");
-        tc.setTier("PLATINUM");
+        TopCustomerAumDto tc = new TopCustomerAumDto(1, "Jane Doe", null, null, null, null, null, null,
+                null, null, null, null, "PLATINUM");
 
         when(customerAnalyticsService.getTopCustomers(null)).thenReturn(List.of(tc));
 

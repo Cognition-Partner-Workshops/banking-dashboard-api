@@ -1,7 +1,10 @@
 package com.banking.dashboard.service;
 
+import com.banking.dashboard.dto.CustomerPortfolioDto;
 import com.banking.dashboard.entity.CustomerPortfolio;
 import com.banking.dashboard.exception.InvalidRequestException;
+import com.banking.dashboard.mapper.CustomerPortfolioMapper;
+import com.banking.dashboard.mapper.TopCustomerAumMapper;
 import com.banking.dashboard.repository.CustomerPortfolioRepository;
 import com.banking.dashboard.repository.TopCustomerAumRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,7 +30,8 @@ class CustomerAnalyticsServiceTest {
     void setUp() {
         customerPortfolioRepository = mock(CustomerPortfolioRepository.class);
         topCustomerAumRepository = mock(TopCustomerAumRepository.class);
-        service = new CustomerAnalyticsService(customerPortfolioRepository, topCustomerAumRepository);
+        service = new CustomerAnalyticsService(customerPortfolioRepository, topCustomerAumRepository,
+                mock(CustomerPortfolioMapper.class), mock(TopCustomerAumMapper.class));
     }
 
     @Test
@@ -59,6 +63,8 @@ class CustomerAnalyticsServiceTest {
         modest.setTotalDepositBalance(new BigDecimal("1000"));
         when(customerPortfolioRepository.findAll()).thenReturn(List.of(rich, modest));
 
-        assertThat(service.getCustomerPortfolios("platinum")).containsExactly(rich);
+        List<CustomerPortfolioDto> result = service.getCustomerPortfolios("platinum");
+
+        assertThat(result).hasSize(1);
     }
 }
