@@ -1,7 +1,7 @@
 package com.banking.dashboard.controller;
 
 import com.banking.dashboard.dto.ApiResponse;
-import com.banking.dashboard.entity.MonthlyTransactionVolume;
+import com.banking.dashboard.dto.MonthlyTransactionVolumeDto;
 import com.banking.dashboard.service.TransactionAnalyticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,8 +26,8 @@ public class TransactionDashboardController {
     @GetMapping("/monthly-transactions")
     @Operation(summary = "Get monthly transaction volume",
                description = "Returns all rows from mv_monthly_transaction_volume.")
-    public ResponseEntity<ApiResponse<List<MonthlyTransactionVolume>>> getMonthlyTransactions() {
-        List<MonthlyTransactionVolume> data = transactionAnalyticsService.getMonthlyTransactionVolume();
+    public ResponseEntity<ApiResponse<List<MonthlyTransactionVolumeDto>>> getMonthlyTransactions() {
+        List<MonthlyTransactionVolumeDto> data = transactionAnalyticsService.getMonthlyTransactionVolume();
         return ResponseEntity.ok(ApiResponse.success(data, data.size()));
     }
 }

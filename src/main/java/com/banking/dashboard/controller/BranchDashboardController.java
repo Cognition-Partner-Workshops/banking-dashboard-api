@@ -1,7 +1,7 @@
 package com.banking.dashboard.controller;
 
 import com.banking.dashboard.dto.ApiResponse;
-import com.banking.dashboard.entity.BranchPerformance;
+import com.banking.dashboard.dto.BranchPerformanceDto;
 import com.banking.dashboard.service.BranchAnalyticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,10 +29,10 @@ public class BranchDashboardController {
     @GetMapping("/branch-performance")
     @Operation(summary = "Get branch performance data",
                description = "Returns all rows from mv_branch_performance. Optionally filter by minimum deposits.")
-    public ResponseEntity<ApiResponse<List<BranchPerformance>>> getBranchPerformance(
+    public ResponseEntity<ApiResponse<List<BranchPerformanceDto>>> getBranchPerformance(
             @Parameter(description = "Minimum total deposits filter")
             @RequestParam(name = "min_deposits", required = false) BigDecimal minDeposits) {
-        List<BranchPerformance> data = branchAnalyticsService.getBranchPerformance(minDeposits);
+        List<BranchPerformanceDto> data = branchAnalyticsService.getBranchPerformance(minDeposits);
         return ResponseEntity.ok(ApiResponse.success(data, data.size()));
     }
 }

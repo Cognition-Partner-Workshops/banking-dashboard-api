@@ -1,6 +1,6 @@
 package com.banking.dashboard.controller;
 
-import com.banking.dashboard.entity.BranchPerformance;
+import com.banking.dashboard.dto.BranchPerformanceDto;
 import com.banking.dashboard.service.BranchAnalyticsService;
 import com.banking.dashboard.config.ApiUserConfig;
 import com.banking.dashboard.config.SecurityConfig;
@@ -40,10 +40,8 @@ class BranchDashboardControllerTest {
 
     @Test
     void getBranchPerformance_returnsAllData() throws Exception {
-        BranchPerformance bp = new BranchPerformance();
-        bp.setBranchId(1);
-        bp.setBranchName("Main Branch");
-        bp.setTotalDeposits(new BigDecimal("1000000"));
+        BranchPerformanceDto bp = new BranchPerformanceDto(1, null, "Main Branch", null, null, null,
+                new BigDecimal("1000000"), null, null, null, null, null, null);
 
         when(branchAnalyticsService.getBranchPerformance(null)).thenReturn(List.of(bp));
 

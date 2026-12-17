@@ -1,6 +1,7 @@
 package com.banking.dashboard.service;
 
-import com.banking.dashboard.entity.BranchPerformance;
+import com.banking.dashboard.dto.BranchPerformanceDto;
+import com.banking.dashboard.mapper.BranchPerformanceMapper;
 import com.banking.dashboard.repository.BranchPerformanceRepository;
 import org.springframework.stereotype.Service;
 
@@ -11,18 +12,20 @@ import java.util.List;
 public class BranchAnalyticsService {
 
     private final BranchPerformanceRepository branchPerformanceRepository;
+    private final BranchPerformanceMapper branchPerformanceMapper;
 
-    public BranchAnalyticsService(BranchPerformanceRepository branchPerformanceRepository) {
+    public BranchAnalyticsService(BranchPerformanceRepository branchPerformanceRepository,
+                                  BranchPerformanceMapper branchPerformanceMapper) {
         this.branchPerformanceRepository = branchPerformanceRepository;
+        this.branchPerformanceMapper = branchPerformanceMapper;
     }
 
-    public List<BranchPerformance> getBranchPerformance(BigDecimal minDeposits) {
-        List<BranchPerformance> all = branchPerformanceRepository.findAll();
-        if (minDeposits == null) {
-            return all;
-        }
-        return all.stream()
-                .filter(bp -> bp.getTotalDeposits() != null && bp.getTotalDeposits().compareTo(minDeposits) >= 0)
+    public List<BranchPerformanceDto> getBranchPerformance(BigDecimal minDeposits) {
+        return branchPerformanceRepository.findAll().stream()
+                .filter(bp -> minDeposits == null
+                        || (bp.getTotalDeposits() != null && bp.getTotalDeposits().compareTo(minDeposits) >= 0))
+                .map(branchPerformanceMapper::toBo)
+                .map(branchPerformanceMapper::toDto)
                 .toList();
     }
 }

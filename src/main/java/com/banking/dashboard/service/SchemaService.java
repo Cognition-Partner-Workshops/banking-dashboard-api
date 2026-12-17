@@ -1,19 +1,26 @@
 package com.banking.dashboard.service;
 
+import com.banking.dashboard.bo.SchemaColumnBo;
 import com.banking.dashboard.dto.SchemaTableInfo;
+import com.banking.dashboard.mapper.SchemaTableMapper;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class SchemaService {
 
     @PersistenceContext
     private EntityManager entityManager;
+
+    private final SchemaTableMapper schemaTableMapper;
+
+    public SchemaService(SchemaTableMapper schemaTableMapper) {
+        this.schemaTableMapper = schemaTableMapper;
+    }
 
     @SuppressWarnings("unchecked")
     public List<SchemaTableInfo> getSchemaTablesAndColumns() {
@@ -29,14 +36,19 @@ public class SchemaService {
         List<Object[]> results = query.getResultList();
 
         return results.stream()
-                .map(row -> new SchemaTableInfo(
-                        (String) row[0],
-                        (String) row[1],
-                        (String) row[2],
-                        (String) row[3],
-                        (String) row[4],
-                        ((Number) row[5]).intValue()
-                ))
-                .collect(Collectors.toList());
+                .map(this::toBo)
+                .map(schemaTableMapper::toDto)
+                .toList();
+    }
+
+    // information_schema rows are positional Object[] values, which MapStruct cannot map declaratively.
+    private SchemaColumnBo toBo(Object[] row) {
+        return new SchemaColumnBo(
+                (String) row[0],
+                (String) row[1],
+                (String) row[2],
+                (String) row[3],
+                (String) row[4],
+                ((Number) row[5]).intValue());
     }
 }

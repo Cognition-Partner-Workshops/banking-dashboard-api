@@ -1,7 +1,7 @@
 package com.banking.dashboard.controller;
 
-import com.banking.dashboard.entity.CreditCardUtilization;
-import com.banking.dashboard.entity.LoanRiskSummary;
+import com.banking.dashboard.dto.CreditCardUtilizationDto;
+import com.banking.dashboard.dto.LoanRiskSummaryDto;
 import com.banking.dashboard.service.CreditAnalyticsService;
 import com.banking.dashboard.config.ApiUserConfig;
 import com.banking.dashboard.config.SecurityConfig;
@@ -38,10 +38,8 @@ class CreditDashboardControllerTest {
 
     @Test
     void getLoanRisk_returnsData() throws Exception {
-        LoanRiskSummary lr = new LoanRiskSummary();
-        lr.setLoanType("MORTGAGE");
-        lr.setStatus("ACTIVE");
-        lr.setLoanCount(50L);
+        LoanRiskSummaryDto lr = new LoanRiskSummaryDto("MORTGAGE", "ACTIVE", 50L, null, null, null,
+                null, null, null, null, null);
 
         when(creditAnalyticsService.getLoanRiskSummary()).thenReturn(List.of(lr));
 
@@ -54,9 +52,8 @@ class CreditDashboardControllerTest {
 
     @Test
     void getCreditCardUtilization_returnsData() throws Exception {
-        CreditCardUtilization ccu = new CreditCardUtilization();
-        ccu.setCardType("VISA");
-        ccu.setCardCount(100L);
+        CreditCardUtilizationDto ccu = new CreditCardUtilizationDto("VISA", 100L, null, null, null,
+                null, null, null, null, null);
 
         when(creditAnalyticsService.getCreditCardUtilization()).thenReturn(List.of(ccu));
 
